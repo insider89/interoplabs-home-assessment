@@ -1,0 +1,247 @@
+## @section Global parameters
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+
+## @section Common parameters
+kubeVersion: ""
+nameOverride: ""
+fullnameOverride: ""
+namespaceOverride: ""
+commonLabels: {}
+commonAnnotations: {}
+clusterDomain: cluster.local
+extraDeploy: []
+
+## @section Axelar Node Image parameters
+image:
+  registry: docker.io
+  repository: axelarnet/axelar-core
+  tag: v1.2.1
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+  debug: false
+
+## @section Local Testnet Configuration
+localTestnet:
+  ## @param localTestnet.enabled Enable local testnet mode
+  ## This will create a single-node, local testnet for development and testing.
+  ## It will generate a new genesis file and validator keys.
+  enabled: false
+  ## @param localTestnet.validatorMoniker The moniker for the local validator
+  validatorMoniker: "local-validator"
+  ## @param localTestnet.genesisCoinAmount The amount of coins to mint for the validator in the genesis file
+  genesisCoinAmount: "100000000000stake"
+
+## @section Axelar Node Configuration parameters
+config:
+  network: "testnet"
+  chainId: "axelar-testnet-lisbon-3"
+  moniker: "axelar-node"
+  externalAddress: ""
+  persistentPeers: ""
+  seeds: "ade4d8bc8cbe014af6ebdf3cb7b1e9ad36f412c0@testnet-seeds.polkachu.com:15156,48f16a1604dd8a414a53a5a180ba70e67aed935c@k8s-testnet-axelarco-1f4829b7b4-e5b1777991e61bac.elb.us-east-2.amazonaws.com:26656,c6fc21118312ff69f93124e9db70067a610db9ae@public-seed.testnet.axelar.lunanova.tech:26656,82846f20e20dc80191bc96aa4c72321dd338faa7@207.180.252.206:26656,de3dfe57eaea3c5334a6166aa94d9977ef08e658@65.108.157.236:26656"
+  stateSync:
+    enable: false
+    rpcServers: []
+    trustHeight: 0
+    trustHash: ""
+  pruning: "everything"
+  pruningKeepRecent: "100"
+  pruningInterval: "10"
+  indexer: "null"
+  logLevel: "info"
+  logFormat: "plain"
+
+## @section Axelar Node deployment parameters
+replicaCount: 1
+
+updateStrategy:
+  type: RollingUpdate
+
+podManagementPolicy: OrderedReady
+
+priorityClassName: ""
+topologySpreadConstraints: []
+schedulerName: ""
+terminationGracePeriodSeconds: ""
+lifecycleHooks: {}
+extraEnvVars: []
+extraEnvVarsCM: ""
+extraEnvVarsSecret: ""
+
+## @section Traffic Exposure Parameters
+service:
+  type: NodePort
+  ports:
+    rpc: 26657
+    p2p: 26656
+    grpc: 9090
+    rest: 1317
+  nodePorts:
+    rpc: "30657"
+    p2p: "30656"
+    grpc: "30090"
+    rest: "30317"
+  clusterIP: ""
+  loadBalancerIP: ""
+  loadBalancerSourceRanges: []
+  externalTrafficPolicy: Cluster
+  annotations: {}
+  extraPorts: []
+  sessionAffinity: None
+  sessionAffinityConfig: {}
+
+## @section Persistence Parameters
+persistence:
+  enabled: true
+  mountPath: /axelar
+  subPath: ""
+  storageClass: ""
+  annotations: {}
+  accessModes:
+    - ReadWriteOnce
+  size: 50Gi
+  existingClaim: ""
+  selector: {}
+  dataSource: {}
+
+## @section Init Container Parameters
+volumePermissions:
+  enabled: false
+  image:
+    registry: docker.io
+    repository: alpine
+    tag: "3.19"
+    digest: ""
+    pullPolicy: IfNotPresent
+    pullSecrets: []
+  resources:
+    limits: {}
+    requests: {}
+  containerSecurityContext:
+    seLinuxOptions: null
+    runAsUser: 0
+
+## @section Other Parameters
+rbac:
+  create: true
+  rules: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automountServiceAccountToken: false
+
+pdb:
+  create: false
+  minAvailable: 1
+  maxUnavailable: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 11
+  targetCPU: 50
+  targetMemory: 50
+
+## @section Security Context
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 1001
+
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: null
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+
+## @section Resource Parameters
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+## Configure Pods Affinity
+affinity: {}
+nodeSelector: {}
+tolerations: []
+
+## @section Livenessness and Readiness Probes
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 120
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+  successThreshold: 1
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+startupProbe:
+  enabled: false
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 15
+  successThreshold: 1
+customLivenessProbe: {}
+customReadinessProbe: {}
+customStartupProbe: {}
+
+## @section Metrics Parameters
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: false
+    namespace: ""
+    annotations: {}
+    labels: {}
+    jobLabel: ""
+    honorLabels: false
+    interval: ""
+    scrapeTimeout: ""
+    metricRelabelings: []
+    relabelings: []
+    selector: {}
+
+## @section NetworkPolicy parameters
+networkPolicy:
+  enabled: false
+  allowExternal: true
+  allowExternalEgress: true
+  extraIngress: []
+  extraEgress: []
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}
+
+## @section Host Aliases
+hostAliases: []
+
+## @section Sidecars Parameters
+sidecars: []
+
+## @section Extra Volumes Parameters
+extraVolumes: []
+extraVolumeMounts: []
