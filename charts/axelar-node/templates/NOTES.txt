@@ -1,0 +1,90 @@
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+
+1. Get the Axelar Node URL by running these commands:
+
+{{- if contains "NodePort" .Values.service.type }}
+
+  export NODE_PORT=$(kubectl get --namespace {{ include "common.names.namespace" . }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "axelar-node.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ include "common.names.namespace" . }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+
+{{- else if contains "LoadBalancer" .Values.service.type }}
+
+     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+           You can watch the status of by running 'kubectl get --namespace {{ include "common.names.namespace" . }} svc -w {{ include "axelar-node.fullname" . }}'
+
+  export SERVICE_IP=$(kubectl get svc --namespace {{ include "common.names.namespace" . }} {{ include "axelar-node.fullname" . }} --template "{{ "{{ range (index .status.loadBalancer.ingress 0) }}{{ . }}{{ end }}" }}")
+  echo http://$SERVICE_IP:{{ .Values.service.ports.rpc }}
+
+{{- else if contains "ClusterIP" .Values.service.type }}
+
+  export POD_NAME=$(kubectl get pods --namespace {{ include "common.names.namespace" . }} -l "app.kubernetes.io/name={{ include "axelar-node.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  export CONTAINER_PORT=$(kubectl get pod --namespace {{ include "common.names.namespace" . }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+  echo "Visit http://127.0.0.1:8080 to use your application"
+  kubectl --namespace {{ include "common.names.namespace" . }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+
+{{- end }}
+
+2. Get the status of your Axelar Node:
+
+  kubectl --namespace {{ include "common.names.namespace" . }} exec -it {{ include "axelar-node.fullname" . }}-0 -- axelard status --home {{ include "axelar-node.homePath" . }}
+
+3. Check the logs:
+
+  kubectl --namespace {{ include "common.names.namespace" . }} logs -f {{ include "axelar-node.fullname" . }}-0
+
+4. Monitor the sync status:
+
+  kubectl --namespace {{ include "common.names.namespace" . }} exec -it {{ include "axelar-node.fullname" . }}-0 -- curl -s http://localhost:26657/status | jq '.result.sync_info'
+
+{{- if .Values.metrics.enabled }}
+
+5. Prometheus metrics are available at:
+
+  http://{{ include "axelar-node.fullname" . }}:26660/metrics
+
+{{- end }}
+
+{{- include "axelar-node.validateValues" . }}
+
+## Configuration
+
+Network: {{ .Values.config.network }}
+Chain ID: {{ .Values.config.chainId }}
+Moniker: {{ .Values.config.moniker }}
+
+{{- if .Values.config.stateSync.enable }}
+State Sync: Enabled
+Trust Height: {{ .Values.config.stateSync.trustHeight }}
+RPC Servers: {{ join ", " .Values.config.stateSync.rpcServers }}
+{{- else }}
+State Sync: Disabled (full sync from genesis)
+{{- end }}
+
+Pruning: {{ .Values.config.pruning }}
+{{- if eq .Values.config.pruning "custom" }}
+Keep Recent: {{ .Values.config.pruningKeepRecent }}
+Pruning Interval: {{ .Values.config.pruningInterval }}
+{{- end }}
+
+## Important Notes
+
+- This is a testnet deployment. Do not use for mainnet without proper security review.
+- The node will sync from genesis block, which may take several hours or days.
+- Persistent storage is {{ if .Values.persistence.enabled }}enabled{{ else }}disabled{{ end }}.
+- Resource limits: CPU={{ .Values.resources.limits.cpu }}, Memory={{ .Values.resources.limits.memory }}
+
+## Troubleshooting
+
+If the node fails to start, check:
+1. Genesis file download and validation
+2. Network connectivity to seed nodes
+3. Sufficient disk space ({{ .Values.persistence.size }})
+4. Resource allocation is adequate
+
+For more information, visit: https://docs.axelar.dev/

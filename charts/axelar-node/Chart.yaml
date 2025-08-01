@@ -1,0 +1,24 @@
+apiVersion: v2
+name: axelar-node
+description: A production-ready Helm chart for Axelar blockchain node
+type: application
+version: 0.1.0
+appVersion: "v1.2.1"
+home: https://axelar.network/
+icon: https://avatars.githubusercontent.com/u/77435526?s=200&v=4
+sources:
+  - https://github.com/axelarnetwork/axelar-core
+  - https://github.com/axelarnetwork/axelarate-community
+maintainers:
+  - name: Oleksandr
+    email: ainsider89@gmail.com
+keywords:
+  - blockchain
+  - cosmos
+  - axelar
+  - tendermint
+  - interchain
+annotations:
+  category: Blockchain
+  licenses: Apache-2.0
+dependencies: []
